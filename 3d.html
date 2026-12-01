@@ -93,6 +93,17 @@
     .lbl.road { font-size: 10.5px; }
     .lbl.corner .p span { display: inline; font-size: 10px; }
   }
+  .lbl.parcel .p b { font-size: 12.5px; white-space: nowrap; }
+  .lbl.parcel .p span.tot { display: block !important; font-size: 11px; font-weight: 800; color: #2f6b42; white-space: nowrap; }
+  .totbox { position: fixed; right: 14px; top: 14px; z-index: 5; background: rgba(255,255,255,.94); border: 1px solid #d3dfd8; border-radius: 14px; padding: 9px 13px; box-shadow: 0 10px 28px rgba(20,50,35,.14); font-size: 12px; color: #3e5247; line-height: 1.35; }
+  .totbox b { display: block; font-size: 17px; color: #12261b; }
+  .totbox .g { color: #2f6b42; font-weight: 800; }
+  @media (max-width: 640px) {
+    .lbl.parcel .p b { font-size: 10.5px; }
+    .lbl.parcel .p span.tot { font-size: 9.5px; }
+    .totbox { top: auto; bottom: 12px; right: 10px; padding: 6px 10px; font-size: 10.5px; }
+    .totbox b { font-size: 14px; }
+  }
 </style>
 <script type="importmap">
 { "imports": {
@@ -126,6 +137,7 @@
   <div class="note">Vereinfachung: Der echte Hang hat Mulden, Buckel und Bäume. Werte ±15–20 %.</div>
   </div>
 </div>
+<div class="totbox"><b>Total 5'500 m²</b>6 Plätze 4'873 m² · <span class="g">eben 3'454 m²</span><br>Zufahrt 359 m² · Strassen 268 m²</div>
 <div class="hint">Ziehen = drehen · Mausrad / 2 Finger = zoomen · Rechte Maustaste / 2 Finger ziehen = verschieben</div>
 
 <script type="module">
@@ -312,7 +324,10 @@ function mkLabel(cls, html, x, y, up) {
   const div = document.createElement('div'); div.className = 'lbl ' + cls; div.innerHTML = html;
   const o = new CSS2DObject(div); o.userData = { x, y, up }; scene.add(o); labels.push(o); return o;
 }
-D.labels.forEach(l => mkLabel('parcel', `<div class="p"><b>${l.t1}</b><span class="a">${l.t2}</span><span class="b">${l.t3}</span></div>`, l.x, l.y, 3));
+D.labels.forEach(l => {
+  const eb = l.t2.replace(/^eben\s*/, '').split(' · ')[0];
+  mkLabel('parcel', `<div class="p"><b>${l.t1} · ${l.t3}</b><span class="tot">eben ${eb}</span></div>`, l.x, l.y, 3);
+});
 D.corners.forEach(l => mkLabel('corner', `<div class="p"><b>${l.t1}</b><span>${l.t2}</span></div>`, l.x, l.y, 5));
 const MOB = matchMedia('(max-width: 640px)').matches;
 const MOB_SKIP = ['+2.5 m', 'Einfahrt P5', 'Einfahrt P6', 'Strasse 130 m'];
